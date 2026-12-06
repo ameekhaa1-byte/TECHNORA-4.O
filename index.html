@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#101820" />
+
+  <title>TECHNORA 4.0 | Enter the Future</title>
+
+  <meta
+    name="description"
+    content="TECHNORA 4.0 — National Technology Fest 2027 at SAFI Institute of Advanced Study."
+  />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+
+<body>
+  <!-- 3D WORLD -->
+  <main id="experience">
+    <canvas id="worldCanvas"></canvas>
+  </main>
+
+  <!-- LOADING SCREEN -->
+  <section id="loadingScreen" class="loading-screen">
+    <div class="loading-content">
+      <p class="loading-small">PREPARING YOUR EXPERIENCE</p>
+      <h1>TECHNORA<span> 4.0</span></h1>
+      <div class="loading-track">
+        <div id="loadingProgress"></div>
+      </div>
+      <p id="loadingText">BUILDING THE WORLD...</p>
+    </div>
+  </section>
+
+  <!-- CINEMATIC INTRO -->
+  <section id="introScreen" class="intro-screen">
+    <div class="intro-vignette"></div>
+
+    <div class="intro-top">
+      <span>SAFI INSTITUTE OF ADVANCED STUDY</span>
+      <span>13 JANUARY 2027</span>
+    </div>
+
+    <div class="intro-title">
+      <p class="intro-eyebrow">THE FUTURE IS CALLING</p>
+      <h1>TECHNORA <span>4.0</span></h1>
+      <p class="intro-tagline">THINK BIG. INNOVATE BEYOND.</p>
+    </div>
+
+    <div class="intro-bottom">
+      <p id="introMessage">A NEW WORLD IS WAITING.</p>
+
+      <button id="startJourney" class="primary-button">
+        ENTER THE EXPERIENCE
+        <span>↗</span>
+      </button>
+
+      <p class="intro-hint">USE HEADPHONES FOR THE BEST EXPERIENCE</p>
+    </div>
+  </section>
+
+  <!-- WORLD INTERFACE -->
+  <div id="worldUI" class="world-ui hidden">
+
+    <header class="top-bar">
+      <a href="#" class="brand" id="brandHome">
+        TECHNORA<span>4.0</span>
+      </a>
+
+      <div class="top-location">
+        <span class="location-dot"></span>
+        <span id="locationName">TECHNORA WORLD</span>
+      </div>
+
+      <button id="soundToggle" class="icon-button" aria-label="Toggle sound">
+        <span id="soundIcon">SOUND OFF</span>
+      </button>
+    </header>
+
+    <!-- WORLD INFORMATION -->
+    <div class="world-heading">
+      <p id="worldEyebrow">WELCOME TO</p>
+      <h2 id="worldTitle">TECHNORA CITY</h2>
+      <p id="worldDescription">
+        Explore. Discover. Experience innovation.
+      </p>
+    </div>
+
+    <!-- INTERACTION HINT -->
+    <div id="interactionHint" class="interaction-hint">
+      EXPLORE THE WORLD
+      <span>SELECT A LOCATION TO DISCOVER</span>
+    </div>
+
+    <!-- INFORMATION PANEL -->
+    <section id="infoPanel" class="info-panel hidden">
+      <button id="closeInfo" class="close-button" aria-label="Close panel">
+        ×
+      </button>
+
+      <p id="panelCategory">DISCOVER</p>
+      <h2 id="panelTitle">WELCOME</h2>
+      <p id="panelDescription">
+        Discover the world of TECHNORA.
+      </p>
+
+      <div id="panelDetails"></div>
+
+      <button id="panelAction" class="secondary-button">
+        EXPLORE
+        <span>↗</span>
+      </button>
+    </section>
+
+    <!-- NAVIGATION -->
+    <nav class="world-navigation">
+      <button data-section="events">EVENTS</button>
+      <button data-section="about">ABOUT</button>
+      <button data-section="schedule">SCHEDULE</button>
+      <button data-section="registration">REGISTER</button>
+    </nav>
+
+    <!-- MOBILE CONTROLS -->
+    <div id="mobileControls" class="mobile-controls hidden">
+      <button id="moveForward" aria-label="Move forward">▲</button>
+      <div class="mobile-control-row">
+        <button id="moveLeft" aria-label="Move left">◀</button>
+        <button id="moveBackward" aria-label="Move backward">▼</button>
+        <button id="moveRight" aria-label="Move right">▶</button>
+      </div>
+    </div>
+
+    <!-- WORLD FOOTER -->
+    <footer class="world-footer">
+      <span>THINK BIG. INNOVATE BEYOND.</span>
+      <span>TECHNORA 4.0 — 2027</span>
+    </footer>
+  </div>
+
+  <!-- AUDIO -->
+  <audio id="ambientAudio" loop preload="none">
+    <source src="assets/ambient.mp3" type="audio/mpeg" />
+  </audio>
+
+  <audio id="engineAudio" preload="none">
+    <source src="assets/engine.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- MAIN JAVASCRIPT -->
+  <script type="module" src="script.js"></script>
+</body>
+</html>
