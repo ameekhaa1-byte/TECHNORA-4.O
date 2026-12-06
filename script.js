@@ -5,11 +5,14 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 /* =========================================
    TECHNORA 4.0
-   REALISTIC OUTDOOR WORLD ENGINE
-   VERSION 4 — CINEMATIC CAR FIX
+   CINEMATIC EVENING WORLD
+   VERSION 5
+   REAR-VIEW CAR + MOBILE OPTIMISATION
 ========================================= */
 
-/* HTML ELEMENTS */
+/* =========================================
+   HTML ELEMENTS
+========================================= */
 
 const canvas = document.getElementById("worldCanvas");
 
@@ -30,112 +33,151 @@ const soundIcon = document.getElementById("soundIcon");
 const ambientAudio = document.getElementById("ambientAudio");
 const engineAudio = document.getElementById("engineAudio");
 
-/* RENDERER */
+/* =========================================
+   PERFORMANCE SETTINGS
+========================================= */
+
+const isMobile = window.innerWidth < 800;
+
+const pixelRatio = Math.min(
+  window.devicePixelRatio,
+  isMobile ? 1.15 : 1.5
+);
 
 const renderer = new THREE.WebGLRenderer({
   canvas,
-  antialias: true,
+  antialias: !isMobile,
   powerPreference: "high-performance"
 });
 
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.setPixelRatio(pixelRatio);
 
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.15;
 
-/* SCENE AND CAMERA */
+/* =========================================
+   SCENE AND CAMERA
+========================================= */
 
 const scene = new THREE.Scene();
 
-scene.background = new THREE.Color(0xb8d2e2);
-scene.fog = new THREE.Fog(0xb8d2e2, 180, 650);
+scene.background = new THREE.Color(0x8e8792);
+
+scene.fog = new THREE.Fog(
+  0x968b91,
+  145,
+  520
+);
 
 const camera = new THREE.PerspectiveCamera(
   55,
   window.innerWidth / window.innerHeight,
   0.1,
-  1200
+  1000
 );
 
-/* Camera starts farther behind and above the car.
-   Looking above the car places it lower in the intro frame. */
+/* Intro camera */
 
-camera.position.set(8, 9, 52);
+camera.position.set(8, 9, 55);
 
-/* NATURAL OUTDOOR SKY */
+/* =========================================
+   CINEMATIC EVENING SKY
+========================================= */
 
 const sky = new Sky();
+
 sky.scale.setScalar(450000);
 
 const skyUniforms = sky.material.uniforms;
 
-skyUniforms["turbidity"].value = 7;
-skyUniforms["rayleigh"].value = 2.2;
-skyUniforms["mieCoefficient"].value = 0.004;
+skyUniforms["turbidity"].value = 10;
+skyUniforms["rayleigh"].value = 2.6;
+skyUniforms["mieCoefficient"].value = 0.006;
 skyUniforms["mieDirectionalG"].value = 0.82;
 
 const sunPosition = new THREE.Vector3();
 
 const phi = THREE.MathUtils.degToRad(88);
-const theta = THREE.MathUtils.degToRad(180);
+const theta = THREE.MathUtils.degToRad(220);
 
-sunPosition.setFromSphericalCoords(1, phi, theta);
+sunPosition.setFromSphericalCoords(
+  1,
+  phi,
+  theta
+);
 
 skyUniforms["sunPosition"].value.copy(sunPosition);
 
 scene.add(sky);
 
-/* NATURAL LIGHTING */
+/* =========================================
+   GOLDEN HOUR LIGHTING
+========================================= */
 
 const hemisphereLight = new THREE.HemisphereLight(
-  0xd9edff,
-  0x65734f,
-  1.8
+  0xd9c7dc,
+  0x414b43,
+  1.5
 );
 
 scene.add(hemisphereLight);
 
 const sunlight = new THREE.DirectionalLight(
-  0xffedcf,
-  3.2
+  0xffbd86,
+  2.5
 );
 
-sunlight.position.set(-90, 130, 70);
+sunlight.position.set(-90, 35, 100);
+
 sunlight.castShadow = true;
 
-sunlight.shadow.mapSize.set(2048, 2048);
+sunlight.shadow.mapSize.set(
+  isMobile ? 512 : 1024,
+  isMobile ? 512 : 1024
+);
 
-sunlight.shadow.camera.left = -110;
-sunlight.shadow.camera.right = 110;
-sunlight.shadow.camera.top = 110;
-sunlight.shadow.camera.bottom = -110;
+sunlight.shadow.camera.left = -100;
+sunlight.shadow.camera.right = 100;
+sunlight.shadow.camera.top = 100;
+sunlight.shadow.camera.bottom = -100;
 
 sunlight.shadow.camera.near = 1;
-sunlight.shadow.camera.far = 300;
+sunlight.shadow.camera.far = 250;
 
 sunlight.shadow.bias = -0.00015;
 
 scene.add(sunlight);
 scene.add(sunlight.target);
 
-/* ENVIRONMENT REFLECTIONS */
+/* =========================================
+   ENVIRONMENT REFLECTIONS
+========================================= */
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 
-const environmentTexture = pmrem.fromScene(scene, 0.04).texture;
+const environmentTexture = pmrem.fromScene(
+  scene,
+  0.04
+).texture;
 
 scene.environment = environmentTexture;
 
 pmrem.dispose();
 
-/* MATERIAL HELPERS */
+/* =========================================
+   MATERIAL HELPERS
+========================================= */
 
-function makeMaterial(color, roughness = 0.8, metalness = 0) {
+function makeMaterial(
+  color,
+  roughness = 0.8,
+  metalness = 0
+) {
   return new THREE.MeshStandardMaterial({
     color,
     roughness,
@@ -143,22 +185,24 @@ function makeMaterial(color, roughness = 0.8, metalness = 0) {
   });
 }
 
-const grassMaterial = makeMaterial(0x64804e, 1);
-const roadMaterial = makeMaterial(0x303538, 0.95);
-const pavementMaterial = makeMaterial(0xb8b8ad, 0.9);
-const concreteMaterial = makeMaterial(0xd4d4cc, 0.85);
+const grassMaterial = makeMaterial(0x536c4b, 1);
+const roadMaterial = makeMaterial(0x292e32, 0.95);
+const pavementMaterial = makeMaterial(0xa9a59d, 0.9);
+const concreteMaterial = makeMaterial(0xc6c0b5, 0.85);
 const darkMaterial = makeMaterial(0x30383c, 0.7);
 
 const glassMaterial = new THREE.MeshPhysicalMaterial({
   color: 0x9bbfca,
-  roughness: 0.16,
-  metalness: 0.15,
+  roughness: 0.2,
+  metalness: 0.12,
   transparent: true,
-  opacity: 0.76,
-  transmission: 0.08
+  opacity: 0.78,
+  transmission: 0.04
 });
 
-/* OBJECT HELPERS */
+/* =========================================
+   OBJECT HELPERS
+========================================= */
 
 function createBox(
   width,
@@ -177,7 +221,10 @@ function createBox(
 
   mesh.position.set(x, y, z);
 
-  mesh.castShadow = true;
+  /* Only building parts cast shadows.
+     This reduces unnecessary shadow calculations. */
+
+  mesh.castShadow = parent !== scene;
   mesh.receiveShadow = true;
 
   parent.add(mesh);
@@ -185,7 +232,9 @@ function createBox(
   return mesh;
 }
 
-/* 3D MODEL LOADER */
+/* =========================================
+   MODEL LOADER
+========================================= */
 
 const gltfLoader = new GLTFLoader();
 
@@ -200,7 +249,9 @@ function loadModel(url) {
   });
 }
 
-/* LANDSCAPE */
+/* =========================================
+   LANDSCAPE
+========================================= */
 
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(1000, 1000),
@@ -242,11 +293,11 @@ for (const x of [-9, 9]) {
 /* Road centre markings */
 
 const roadLineMaterial = new THREE.MeshBasicMaterial({
-  color: 0xe9e0c8
+  color: 0xe9dfca
 });
 
 for (let z = 70; z > -410; z -= 13) {
-  const line = createBox(
+  createBox(
     0.15,
     0.025,
     5,
@@ -255,8 +306,6 @@ for (let z = 70; z > -410; z -= 13) {
     z,
     roadLineMaterial
   );
-
-  line.castShadow = false;
 }
 
 /* Road edges */
@@ -273,7 +322,9 @@ for (const x of [-7.7, 7.7]) {
   );
 }
 
-/* CAMPUS WALKWAYS */
+/* =========================================
+   CAMPUS WALKWAYS
+========================================= */
 
 createBox(
   42,
@@ -297,7 +348,9 @@ createBox(
   concreteMaterial
 );
 
-/* TREES AND LANDSCAPING */
+/* =========================================
+   TREES AND LANDSCAPING
+========================================= */
 
 const trunkMaterial = makeMaterial(0x61452f);
 
@@ -315,12 +368,11 @@ function createTree(x, z, scale = 1) {
   tree.scale.setScalar(scale);
 
   const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.16, 0.28, 3.4, 10),
+    new THREE.CylinderGeometry(0.16, 0.28, 3.4, 8),
     trunkMaterial
   );
 
   trunk.position.y = 1.7;
-  trunk.castShadow = true;
 
   tree.add(trunk);
 
@@ -330,15 +382,12 @@ function createTree(x, z, scale = 1) {
     ];
 
   const crown = new THREE.Mesh(
-    new THREE.SphereGeometry(1.5, 14, 12),
+    new THREE.SphereGeometry(1.5, 10, 8),
     crownMaterial
   );
 
   crown.position.y = 3.7;
   crown.scale.set(1.1, 1.25, 1.05);
-
-  crown.castShadow = true;
-  crown.receiveShadow = true;
 
   tree.add(crown);
 
@@ -347,9 +396,9 @@ function createTree(x, z, scale = 1) {
   return tree;
 }
 
-/* Trees along the approach road */
+/* Reduced roadside tree count for mobile performance */
 
-for (let z = 65; z > -350; z -= 17) {
+for (let z = 65; z > -350; z -= 23) {
   for (const side of [-1, 1]) {
     createTree(
       side * (15 + Math.random() * 5),
@@ -361,7 +410,7 @@ for (let z = 65; z > -350; z -= 17) {
 
 /* Additional landscape trees */
 
-for (let i = 0; i < 55; i++) {
+for (let i = 0; i < (isMobile ? 18 : 30); i++) {
   const side = Math.random() > 0.5 ? 1 : -1;
 
   createTree(
@@ -371,7 +420,9 @@ for (let i = 0; i < 55; i++) {
   );
 }
 
-/* CAMPUS BUILDINGS */
+/* =========================================
+   CAMPUS BUILDINGS
+========================================= */
 
 const clickableObjects = [];
 const buildings = [];
@@ -393,6 +444,8 @@ function createBuilding({
   const wallMaterial = makeMaterial(color, 0.82);
   const roofMaterial = makeMaterial(0x555d60, 0.8);
 
+  /* Main structure */
+
   createBox(
     width,
     height,
@@ -403,6 +456,8 @@ function createBuilding({
     wallMaterial,
     building
   );
+
+  /* Roof */
 
   createBox(
     width + 0.7,
@@ -415,6 +470,8 @@ function createBuilding({
     building
   );
 
+  /* Glass front facade */
+
   createBox(
     width * 0.78,
     height * 0.68,
@@ -425,6 +482,8 @@ function createBuilding({
     glassMaterial,
     building
   );
+
+  /* Horizontal details */
 
   for (let y = 1.5; y < height - 0.5; y += 2.5) {
     createBox(
@@ -439,6 +498,8 @@ function createBuilding({
     );
   }
 
+  /* Entrance */
+
   createBox(
     2.5,
     3.3,
@@ -449,6 +510,8 @@ function createBuilding({
     darkMaterial,
     building
   );
+
+  /* Side windows */
 
   for (let y = 2.5; y < height - 1; y += 3.2) {
     for (const side of [-1, 1]) {
@@ -528,16 +591,18 @@ createBuilding({
     "Explore ideas, projects and exhibitions."
 });
 
-/* REAL SPORTS CAR */
+/* =========================================
+   SPORTS CAR
+========================================= */
 
 const car = new THREE.Group();
 
-/* IMPORTANT:
-   The model's front is assumed to face local -Z.
-   Rotation 0 points it down the road towards -Z. */
+/* The uploaded car appears to face local +Z.
+   Rotate it 180 degrees so its front faces world -Z,
+   towards the campus buildings. */
 
 car.position.set(0, 0, 32);
-car.rotation.y = 0;
+car.rotation.y = Math.PI;
 
 scene.add(car);
 
@@ -549,6 +614,8 @@ const carModelPath =
 
 startJourney.disabled = true;
 startJourney.textContent = "PREPARING VEHICLE...";
+
+/* Load the actual car model */
 
 async function createSportsCar() {
   try {
@@ -563,15 +630,17 @@ async function createSportsCar() {
     originalBounds.getCenter(originalCenter);
 
     if (originalSize.z <= 0) {
-      throw new Error("The sports car model has invalid dimensions.");
+      throw new Error("Invalid sports car dimensions.");
     }
 
-    /* Slightly larger car for better visibility */
+    /* Car size */
 
     const targetLength = 5.6;
     const scale = targetLength / originalSize.z;
 
     model.scale.setScalar(scale);
+
+    /* Centre model and place wheels on ground */
 
     model.position.set(
       -originalCenter.x * scale,
@@ -579,10 +648,12 @@ async function createSportsCar() {
       -originalCenter.z * scale
     );
 
+    /* Car shadows */
+
     model.traverse((child) => {
       if (child.isMesh) {
         child.castShadow = true;
-        child.receiveShadow = true;
+        child.receiveShadow = !isMobile;
 
         if (child.material) {
           child.material.needsUpdate = true;
@@ -600,17 +671,21 @@ async function createSportsCar() {
 
     loadingText.textContent = "VEHICLE READY";
 
-    console.log("TECHNORA sports car loaded successfully.");
+    console.log("TECHNORA car loaded.");
     console.log("Car dimensions:", originalSize);
 
   } catch (error) {
-    console.error("Sports car loading failed:", error);
+    console.error("Car loading failed:", error);
 
     startJourney.disabled = true;
     startJourney.textContent = "VEHICLE LOAD FAILED";
 
-    document.getElementById("introMessage").textContent =
-      "PLEASE CHECK THE SPORTS CAR MODEL FILE.";
+    const message = document.getElementById("introMessage");
+
+    if (message) {
+      message.textContent =
+        "PLEASE CHECK THE SPORTS CAR MODEL FILE.";
+    }
 
     loadingText.textContent = "VEHICLE LOADING ERROR";
   }
@@ -618,7 +693,9 @@ async function createSportsCar() {
 
 createSportsCar();
 
-/* CAMERA AND JOURNEY */
+/* =========================================
+   CAMERA AND JOURNEY
+========================================= */
 
 const clock = new THREE.Clock();
 
@@ -626,19 +703,12 @@ let journeyStarted = false;
 let journeyComplete = false;
 let soundEnabled = false;
 
-const initialCameraPosition = new THREE.Vector3(
-  8,
-  9,
-  52
-);
+camera.position.set(8, 9, 55);
+camera.lookAt(0, 6, 18);
 
-/* Intro camera looks above the car,
-   keeping the car lower in the frame. */
-
-camera.position.copy(initialCameraPosition);
-camera.lookAt(0, 7, 18);
-
-/* INFORMATION CONTENT */
+/* =========================================
+   INFORMATION CONTENT
+========================================= */
 
 const sections = {
   events: {
@@ -693,7 +763,9 @@ const sections = {
   }
 };
 
-/* INFORMATION PANEL */
+/* =========================================
+   INFORMATION PANEL
+========================================= */
 
 function showPanel(data) {
   document.getElementById("panelCategory").textContent =
@@ -724,7 +796,9 @@ function hidePanel() {
 
 closeInfo.addEventListener("click", hidePanel);
 
-/* NAVIGATION BUTTONS */
+/* =========================================
+   NAVIGATION BUTTONS
+========================================= */
 
 document.querySelectorAll(".world-navigation button").forEach(
   (button) => {
@@ -738,7 +812,9 @@ document.querySelectorAll(".world-navigation button").forEach(
   }
 );
 
-/* BUILDING INTERACTION */
+/* =========================================
+   BUILDING INTERACTION
+========================================= */
 
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
@@ -794,7 +870,9 @@ renderer.domElement.addEventListener(
   selectBuilding
 );
 
-/* SOUND CONTROLS */
+/* =========================================
+   SOUND CONTROLS
+========================================= */
 
 function setSound(enabled) {
   soundEnabled = enabled;
@@ -820,7 +898,44 @@ soundToggle.addEventListener("click", () => {
   setSound(!soundEnabled);
 });
 
-/* CINEMATIC JOURNEY */
+/* =========================================
+   REAR-VIEW CAMERA
+========================================= */
+
+function updateDrivingCamera() {
+  /* Actual direction in which the car is travelling */
+
+  const forward = new THREE.Vector3(0, 0, -1)
+    .applyQuaternion(car.quaternion)
+    .normalize();
+
+  /* Camera position behind the car */
+
+  const cameraPosition = car.position.clone()
+    .sub(forward.clone().multiplyScalar(16));
+
+  cameraPosition.y += 6;
+
+  /* Smooth camera movement */
+
+  camera.position.lerp(
+    cameraPosition,
+    0.08
+  );
+
+  /* Look towards the campus */
+
+  const lookTarget = car.position.clone()
+    .add(forward.clone().multiplyScalar(14));
+
+  lookTarget.y += 2;
+
+  camera.lookAt(lookTarget);
+}
+
+/* =========================================
+   CINEMATIC JOURNEY
+========================================= */
 
 startJourney.addEventListener("click", () => {
   if (journeyStarted || !carModelLoaded) return;
@@ -835,7 +950,7 @@ startJourney.addEventListener("click", () => {
   startJourney.textContent = "STARTING YOUR JOURNEY...";
 
   const beginning = performance.now();
-  const duration = 6500;
+  const duration = 7000;
 
   function driveAnimation(now) {
     const progress = Math.min(
@@ -846,27 +961,27 @@ startJourney.addEventListener("click", () => {
     const smooth =
       progress * progress * (3 - 2 * progress);
 
-    /* Car travels forward along the road */
+    /* Drive towards the campus buildings */
 
     car.position.z = 32 - smooth * 64;
 
-    /* Camera follows behind the moving car */
+    /* Camera follows from behind */
 
     const desiredCameraPosition = new THREE.Vector3(
-      car.position.x + 0,
+      car.position.x,
       car.position.y + 6,
-      car.position.z + 15
+      car.position.z + 16
     );
 
     camera.position.lerp(
       desiredCameraPosition,
-      0.12
+      0.1
     );
 
     camera.lookAt(
       car.position.x,
       car.position.y + 2,
-      car.position.z - 10
+      car.position.z - 14
     );
 
     if (progress < 1) {
@@ -879,7 +994,9 @@ startJourney.addEventListener("click", () => {
   requestAnimationFrame(driveAnimation);
 });
 
-/* JOURNEY COMPLETE */
+/* =========================================
+   JOURNEY COMPLETE
+========================================= */
 
 function finishJourney() {
   journeyComplete = true;
@@ -896,19 +1013,7 @@ function finishJourney() {
   document.getElementById("locationName").textContent =
     "TECHNORA WORLD";
 
-  /* Camera remains behind the car */
-
-  camera.position.set(
-    car.position.x,
-    car.position.y + 7,
-    car.position.z + 15
-  );
-
-  camera.lookAt(
-    car.position.x,
-    car.position.y + 2,
-    car.position.z - 15
-  );
+  updateDrivingCamera();
 
   document.getElementById("interactionHint").style.display =
     "block";
@@ -919,7 +1024,9 @@ function finishJourney() {
   mobileControls.classList.remove("hidden");
 }
 
-/* MOBILE AND KEYBOARD CONTROLS */
+/* =========================================
+   MOBILE AND KEYBOARD CONTROLS
+========================================= */
 
 const movement = {
   forward: false,
@@ -992,7 +1099,7 @@ window.addEventListener("keyup", (event) => {
   }
 });
 
-/* Stop movement if browser loses focus */
+/* Stop movement when browser loses focus */
 
 window.addEventListener("blur", () => {
   movement.forward = false;
@@ -1001,25 +1108,9 @@ window.addEventListener("blur", () => {
   movement.right = false;
 });
 
-/* CAMERA FOLLOW HELPER */
-
-function updateDrivingCamera() {
-  const cameraOffset = new THREE.Vector3(0, 7, 15);
-  cameraOffset.applyQuaternion(car.quaternion);
-
-  const targetCameraPosition = car.position.clone().add(cameraOffset);
-
-  camera.position.lerp(targetCameraPosition, 0.08);
-
-  const lookOffset = new THREE.Vector3(0, 2, -12);
-  lookOffset.applyQuaternion(car.quaternion);
-
-  const targetLook = car.position.clone().add(lookOffset);
-
-  camera.lookAt(targetLook);
-}
-
-/* MAIN ANIMATION LOOP */
+/* =========================================
+   MAIN ANIMATION LOOP
+========================================= */
 
 function animate() {
   requestAnimationFrame(animate);
@@ -1027,31 +1118,22 @@ function animate() {
   const delta = Math.min(clock.getDelta(), 0.05);
 
   if (journeyComplete && carModelLoaded) {
-    let moving = false;
-
-    /* Local -Z is forward when car rotation is 0 */
-
     if (movement.forward) {
-      car.translateZ(-delta * 9);
-      moving = true;
+      /* Local +Z becomes world -Z at rotation PI */
+      car.translateZ(delta * 9);
     }
 
     if (movement.backward) {
-      car.translateZ(delta * 5);
-      moving = true;
+      car.translateZ(-delta * 5);
     }
 
     if (movement.left) {
       car.rotation.y += delta * 0.8;
-      moving = true;
     }
 
     if (movement.right) {
       car.rotation.y -= delta * 0.8;
-      moving = true;
     }
-
-    /* Follow the car while driving */
 
     updateDrivingCamera();
   }
@@ -1061,7 +1143,9 @@ function animate() {
 
 animate();
 
-/* RESPONSIVE RESIZE */
+/* =========================================
+   RESPONSIVE RESIZE
+========================================= */
 
 window.addEventListener("resize", () => {
   camera.aspect =
@@ -1075,11 +1159,16 @@ window.addEventListener("resize", () => {
   );
 
   renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio, 1.5)
+    Math.min(
+      window.devicePixelRatio,
+      window.innerWidth < 800 ? 1.15 : 1.5
+    )
   );
 });
 
-/* INITIAL LOADING */
+/* =========================================
+   INITIAL LOADING
+========================================= */
 
 loadingProgress.style.width = "100%";
 loadingText.textContent = "BUILDING THE WORLD...";
@@ -1089,5 +1178,5 @@ setTimeout(() => {
 }, 900);
 
 console.log(
-  "TECHNORA 4.0 — Cinematic World Engine Initialized"
+  "TECHNORA 4.0 — Cinematic Evening World Initialized"
 );
