@@ -1,9 +1,11 @@
+
 import * as THREE from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { Sky } from "three/addons/objects/Sky.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 /* =========================================
    TECHNORA 4.0
-   3D WORLD ENGINE
+   OUTDOOR WORLD ENGINE — VERSION 2
 ========================================= */
 
 const canvas = document.getElementById("worldCanvas");
@@ -26,22 +28,8 @@ const ambientAudio = document.getElementById("ambientAudio");
 const engineAudio = document.getElementById("engineAudio");
 
 /* =========================================
-   SCENE SETUP
+   RENDERER
 ========================================= */
-
-const scene = new THREE.Scene();
-
-scene.background = new THREE.Color(0x9fc4dc);
-scene.fog = new THREE.FogExp2(0xb5cbd4, 0.0018);
-
-const camera = new THREE.PerspectiveCamera(
-  55,
-  window.innerWidth / window.innerHeight,
-  0.1,
-  1500
-);
-
-camera.position.set(12, 5, 15);
 
 const renderer = new THREE.WebGLRenderer({
   canvas,
@@ -50,53 +38,101 @@ const renderer = new THREE.WebGLRenderer({
 });
 
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.1;
+renderer.toneMappingExposure = 1.05;
 
 /* =========================================
-   ENVIRONMENT AND LIGHTING
+   SCENE AND CAMERA
 ========================================= */
 
-const pmrem = new THREE.PMREMGenerator(renderer);
-const environment = new RoomEnvironment();
-scene.environment = pmrem.fromScene(environment).texture;
+const scene = new THREE.Scene();
 
-environment.dispose();
-pmrem.dispose();
+scene.background = new THREE.Color(0xb8d2e2);
+scene.fog = new THREE.Fog(0xb8d2e2, 180, 650);
+
+const camera = new THREE.PerspectiveCamera(
+  55,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  1200
+);
+
+camera.position.set(10, 5, 28);
+
+/* =========================================
+   REAL OUTDOOR SKY
+========================================= */
+
+const sky = new Sky();
+sky.scale.setScalar(450000);
+
+const skyUniforms = sky.material.uniforms;
+
+skyUniforms["turbidity"].value = 7;
+skyUniforms["rayleigh"].value = 2.2;
+skyUniforms["mieCoefficient"].value = 0.004;
+skyUniforms["mieDirectionalG"].value = 0.82;
+
+const sunPosition = new THREE.Vector3();
+
+const phi = THREE.MathUtils.degToRad(88);
+const theta = THREE.MathUtils.degToRad(180);
+
+sunPosition.setFromSphericalCoords(1, phi, theta);
+skyUniforms["sunPosition"].value.copy(sunPosition);
+
+scene.add(sky);
+
+/* =========================================
+   NATURAL LIGHTING
+========================================= */
 
 const hemisphereLight = new THREE.HemisphereLight(
-  0xd8edff,
-  0x62744e,
-  2.1
+  0xd9edff,
+  0x65734f,
+  1.8
 );
 
 scene.add(hemisphereLight);
 
 const sunlight = new THREE.DirectionalLight(0xffedcf, 3.2);
 
-sunlight.position.set(-80, 110, 65);
+sunlight.position.set(-90, 130, 70);
 sunlight.castShadow = true;
 
 sunlight.shadow.mapSize.set(2048, 2048);
-sunlight.shadow.camera.left = -100;
-sunlight.shadow.camera.right = 100;
-sunlight.shadow.camera.top = 100;
-sunlight.shadow.camera.bottom = -100;
+sunlight.shadow.camera.left = -110;
+sunlight.shadow.camera.right = 110;
+sunlight.shadow.camera.top = 110;
+sunlight.shadow.camera.bottom = -110;
+sunlight.shadow.camera.near = 1;
+sunlight.shadow.camera.far = 300;
 sunlight.shadow.bias = -0.00015;
 
 scene.add(sunlight);
+scene.add(sunlight.target);
 
 /* =========================================
-   MATERIALS
+   OUTDOOR ENVIRONMENT REFLECTIONS
 ========================================= */
 
-function material(color, roughness = 0.8, metalness = 0) {
+const pmrem = new THREE.PMREMGenerator(renderer);
+const environmentTexture = pmrem.fromScene(scene, 0.04).texture;
+
+scene.environment = environmentTexture;
+pmrem.dispose();
+
+/* =========================================
+   MATERIAL HELPERS
+========================================= */
+
+function makeMaterial(color, roughness = 0.8, metalness = 0) {
   return new THREE.MeshStandardMaterial({
     color,
     roughness,
@@ -104,19 +140,20 @@ function material(color, roughness = 0.8, metalness = 0) {
   });
 }
 
-const grassMaterial = material(0x547b49);
-const roadMaterial = material(0x30383b, 0.95);
-const concreteMaterial = material(0xc6c5bc);
-const glassMaterial = new THREE.MeshPhysicalMaterial({
-  color: 0x91bdca,
-  roughness: 0.18,
-  metalness: 0.25,
-  transparent: true,
-  opacity: 0.8
-});
+const grassMaterial = makeMaterial(0x64804e, 1);
+const roadMaterial = makeMaterial(0x303538, 0.95);
+const pavementMaterial = makeMaterial(0xb8b8ad, 0.9);
+const concreteMaterial = makeMaterial(0xd4d4cc, 0.85);
+const darkMaterial = makeMaterial(0x30383c, 0.7);
 
-const whiteMaterial = material(0xe5e5dc);
-const darkMaterial = material(0x343b40);
+const glassMaterial = new THREE.MeshPhysicalMaterial({
+  color: 0x9bbfca,
+  roughness: 0.16,
+  metalness: 0.15,
+  transparent: true,
+  opacity: 0.76,
+  transmission: 0.08
+});
 
 /* =========================================
    OBJECT HELPERS
@@ -129,48 +166,57 @@ function createBox(
   x,
   y,
   z,
-  mat,
+  material,
   parent = scene
 ) {
-  const geometry = new THREE.BoxGeometry(width, height, depth);
-
-  const mesh = new THREE.Mesh(geometry, mat);
+  const mesh = new THREE.Mesh(
+    new THREE.BoxGeometry(width, height, depth),
+    material
+  );
 
   mesh.position.set(x, y, z);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
 
   parent.add(mesh);
-
   return mesh;
 }
 
-function createCylinder(
-  radiusTop,
-  radiusBottom,
-  height,
-  x,
-  y,
-  z,
-  mat,
-  parent = scene
-) {
-  const geometry = new THREE.CylinderGeometry(
-    radiusTop,
-    radiusBottom,
-    height,
-    12
-  );
+/* =========================================
+   PROFESSIONAL 3D MODEL LOADER
+========================================= */
 
-  const mesh = new THREE.Mesh(geometry, mat);
+const gltfLoader = new GLTFLoader();
 
-  mesh.position.set(x, y, z);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
+function loadModel(url, position, scale = 1, parent = scene) {
+  return new Promise((resolve, reject) => {
+    gltfLoader.load(
+      url,
+      (gltf) => {
+        const model = gltf.scene;
 
-  parent.add(mesh);
+        model.position.set(
+          position.x,
+          position.y,
+          position.z
+        );
 
-  return mesh;
+        model.scale.setScalar(scale);
+
+        model.traverse((child) => {
+          if (child.isMesh) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+          }
+        });
+
+        parent.add(model);
+        resolve(model);
+      },
+      undefined,
+      reject
+    );
+  });
 }
 
 /* =========================================
@@ -178,71 +224,111 @@ function createCylinder(
 ========================================= */
 
 const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(1200, 1200),
+  new THREE.PlaneGeometry(1000, 1000),
   grassMaterial
 );
 
 ground.rotation.x = -Math.PI / 2;
-ground.position.y = -0.12;
+ground.position.y = -0.15;
 ground.receiveShadow = true;
 
 scene.add(ground);
 
-/* Main road */
+/* Main access road */
 
-const road = createBox(
+createBox(
   15,
   0.12,
-  400,
+  500,
   0,
   0,
-  -120,
+  -170,
   roadMaterial
 );
 
-/* Road markings */
+/* Roadside pavements */
 
-const lineMaterial = new THREE.MeshBasicMaterial({
-  color: 0xf2e5bf
+for (const x of [-9, 9]) {
+  createBox(
+    2,
+    0.18,
+    500,
+    x,
+    0.02,
+    -170,
+    pavementMaterial
+  );
+}
+
+/* Road centre markings */
+
+const roadLineMaterial = new THREE.MeshBasicMaterial({
+  color: 0xe9e0c8
 });
 
-for (let z = 65; z > -320; z -= 12) {
-  const line = createBox(
-    0.16,
+for (let z = 70; z > -410; z -= 13) {
+  createBox(
+    0.15,
     0.025,
     5,
     0,
-    0.075,
+    0.08,
     z,
-    lineMaterial
-  );
-
-  line.castShadow = false;
+    roadLineMaterial
+  ).castShadow = false;
 }
 
 /* Road edges */
 
-for (const x of [-7.8, 7.8]) {
+for (const x of [-7.7, 7.7]) {
   createBox(
-    0.25,
-    0.2,
-    400,
+    0.18,
+    0.15,
+    500,
     x,
-    0.04,
-    -120,
+    0.05,
+    -170,
     concreteMaterial
   );
 }
 
 /* =========================================
-   TREES
+   CAMPUS WALKWAYS
 ========================================= */
 
-const trunkMaterial = material(0x65452e);
+createBox(
+  42,
+  0.12,
+  5,
+  0,
+  0.02,
+  -70,
+  pavementMaterial
+);
+
+/* Entrance plaza */
+
+createBox(
+  40,
+  0.16,
+  25,
+  0,
+  0.03,
+  -88,
+  concreteMaterial
+);
+
+/* =========================================
+   TREES AND LANDSCAPING
+========================================= */
+
+const trunkMaterial = makeMaterial(0x61452f);
+
 const leafMaterials = [
-  material(0x315d37),
-  material(0x456e3c),
-  material(0x527d43)
+  makeMaterial(0x355d39),
+  makeMaterial(0x476e40),
+  makeMaterial(0x5b7d48),
+  makeMaterial(0x416343)
 ];
 
 function createTree(x, z, scale = 1) {
@@ -251,25 +337,27 @@ function createTree(x, z, scale = 1) {
   tree.position.set(x, 0, z);
   tree.scale.setScalar(scale);
 
-  const trunk = createCylinder(
-    0.22,
-    0.32,
-    3,
-    0,
-    1.5,
-    0,
-    trunkMaterial,
-    tree
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.16, 0.28, 3.4, 10),
+    trunkMaterial
   );
+
+  trunk.position.y = 1.7;
+  trunk.castShadow = true;
+  tree.add(trunk);
+
+  const crownMaterial =
+    leafMaterials[Math.floor(Math.random() * leafMaterials.length)];
 
   const crown = new THREE.Mesh(
-    new THREE.SphereGeometry(1.5, 12, 10),
-    leafMaterials[Math.floor(Math.random() * leafMaterials.length)]
+    new THREE.SphereGeometry(1.5, 14, 12),
+    crownMaterial
   );
 
-  crown.position.y = 3.4;
-  crown.scale.set(1.2, 1.15, 1.2);
+  crown.position.y = 3.7;
+  crown.scale.set(1.1, 1.25, 1.05);
   crown.castShadow = true;
+  crown.receiveShadow = true;
 
   tree.add(crown);
   scene.add(tree);
@@ -277,66 +365,27 @@ function createTree(x, z, scale = 1) {
   return tree;
 }
 
-for (let i = 0; i < 100; i++) {
+/* Trees along the approach road */
+
+for (let z = 65; z > -350; z -= 17) {
+  for (const side of [-1, 1]) {
+    createTree(
+      side * (15 + Math.random() * 5),
+      z + Math.random() * 5,
+      0.85 + Math.random() * 0.55
+    );
+  }
+}
+
+/* Additional landscape trees */
+
+for (let i = 0; i < 55; i++) {
   const side = Math.random() > 0.5 ? 1 : -1;
 
-  const x = side * (15 + Math.random() * 55);
-  const z = 65 - Math.random() * 360;
-
-  createTree(x, z, 0.8 + Math.random() * 1.3);
-}
-
-/* =========================================
-   CLOUDS
-========================================= */
-
-const cloudMaterial = new THREE.MeshStandardMaterial({
-  color: 0xffffff,
-  roughness: 1
-});
-
-function createCloud(x, y, z, scale) {
-  const cloud = new THREE.Group();
-
-  for (let i = 0; i < 5; i++) {
-    const puff = new THREE.Mesh(
-      new THREE.SphereGeometry(1, 12, 10),
-      cloudMaterial
-    );
-
-    puff.position.set(
-      (i - 2) * 1.5,
-      Math.random() * 0.6,
-      Math.random() * 0.8
-    );
-
-    puff.scale.set(
-      1.5,
-      0.75 + Math.random() * 0.3,
-      1
-    );
-
-    cloud.add(puff);
-  }
-
-  cloud.position.set(x, y, z);
-  cloud.scale.setScalar(scale);
-
-  scene.add(cloud);
-
-  return cloud;
-}
-
-const clouds = [];
-
-for (let i = 0; i < 16; i++) {
-  clouds.push(
-    createCloud(
-      (Math.random() - 0.5) * 400,
-      55 + Math.random() * 35,
-      -Math.random() * 400,
-      3 + Math.random() * 5
-    )
+  createTree(
+    side * (28 + Math.random() * 55),
+    55 - Math.random() * 360,
+    0.8 + Math.random() * 1.1
   );
 }
 
@@ -358,11 +407,12 @@ function createBuilding({
   description = ""
 }) {
   const building = new THREE.Group();
-
   building.position.set(x, 0, z);
 
-  const walls = material(color);
-  const roofMaterial = material(0x555c5e);
+  const wallMaterial = makeMaterial(color, 0.82);
+  const roofMaterial = makeMaterial(0x555d60, 0.8);
+
+  /* Main structure */
 
   createBox(
     width,
@@ -371,22 +421,24 @@ function createBuilding({
     0,
     height / 2,
     0,
-    walls,
+    wallMaterial,
     building
   );
 
+  /* Roof */
+
   createBox(
-    width + 0.6,
-    0.35,
-    depth + 0.6,
+    width + 0.7,
+    0.4,
+    depth + 0.7,
     0,
-    height + 0.17,
+    height + 0.2,
     0,
     roofMaterial,
     building
   );
 
-  /* Glass front */
+  /* Glass front facade */
 
   createBox(
     width * 0.78,
@@ -399,13 +451,13 @@ function createBuilding({
     building
   );
 
-  /* Horizontal facade details */
+  /* Horizontal architectural details */
 
   for (let y = 1.5; y < height - 0.5; y += 2.5) {
     createBox(
-      width * 0.95,
-      0.08,
-      0.2,
+      width * 0.96,
+      0.09,
+      0.22,
       0,
       y,
       depth / 2 + 0.16,
@@ -417,24 +469,38 @@ function createBuilding({
   /* Entrance */
 
   createBox(
-    2.2,
-    3.2,
+    2.5,
+    3.3,
     0.3,
     0,
-    1.6,
+    1.65,
     depth / 2 + 0.25,
     darkMaterial,
     building
   );
 
+  /* Side windows */
+
+  for (let y = 2.5; y < height - 1; y += 3.2) {
+    for (const side of [-1, 1]) {
+      createBox(
+        0.12,
+        1.5,
+        depth * 0.58,
+        side * (width / 2 + 0.07),
+        y,
+        0,
+        glassMaterial,
+        building
+      );
+    }
+  }
+
   scene.add(building);
 
   building.userData = {
     name,
-    description,
-    width,
-    height,
-    depth
+    description
   };
 
   clickableObjects.push(building);
@@ -443,50 +509,48 @@ function createBuilding({
   return building;
 }
 
-/* Main TECHNORA building */
+/* Main buildings are positioned away from the road */
 
-const mainBuilding = createBuilding({
+createBuilding({
   name: "TECHNORA HEADQUARTERS",
-  x: 0,
-  z: -55,
-  width: 30,
+  x: 27,
+  z: -95,
+  width: 25,
   height: 15,
-  depth: 13,
-  color: 0xd7d9d5,
+  depth: 16,
+  color: 0xd8d9d4,
   description: "Welcome to TECHNORA 4.0 — National Technology Fest 2027."
 });
 
-/* Additional campus structures */
-
 createBuilding({
   name: "INNOVATION CENTRE",
-  x: -35,
-  z: -80,
-  width: 20,
+  x: -29,
+  z: -95,
+  width: 22,
   height: 11,
-  depth: 14,
-  color: 0xc9d0ce,
+  depth: 16,
+  color: 0xcbd2d0,
   description: "Discover technology, creativity and innovation."
 });
 
 createBuilding({
   name: "EVENT ARENA",
-  x: 36,
-  z: -90,
-  width: 24,
-  height: 12,
-  depth: 17,
-  color: 0xd2d1c8,
+  x: 34,
+  z: -155,
+  width: 27,
+  height: 13,
+  depth: 20,
+  color: 0xd5d3ca,
   description: "Enter the arena and experience the TECHNORA events."
 });
 
 createBuilding({
   name: "EXHIBITION PAVILION",
-  x: -38,
-  z: -135,
-  width: 24,
-  height: 9,
-  depth: 18,
+  x: -35,
+  z: -155,
+  width: 25,
+  height: 10,
+  depth: 20,
   color: 0xd8d9d4,
   description: "Explore ideas, projects and exhibitions."
 });
@@ -499,61 +563,53 @@ const car = new THREE.Group();
 
 const carBodyMaterial = new THREE.MeshPhysicalMaterial({
   color: 0x173e68,
-  metalness: 0.72,
-  roughness: 0.24,
+  metalness: 0.75,
+  roughness: 0.23,
   clearcoat: 1,
-  clearcoatRoughness: 0.15
+  clearcoatRoughness: 0.14
 });
 
-const carGlass = new THREE.MeshPhysicalMaterial({
-  color: 0x15252d,
-  metalness: 0.5,
+const carGlassMaterial = new THREE.MeshPhysicalMaterial({
+  color: 0x17252d,
+  metalness: 0.45,
   roughness: 0.12
 });
 
-const wheelMaterial = material(0x111315, 0.9);
-const rimMaterial = material(0xb8c0c4, 0.3, 0.8);
+const wheelMaterial = makeMaterial(0x101214, 0.9);
+const rimMaterial = makeMaterial(0xb7c0c4, 0.3, 0.8);
 
-const body = createBox(
-  2.1,
-  0.65,
-  4.6,
-  0,
-  0.85,
-  0,
+/* Main body */
+
+createBox(
+  2.1, 0.65, 4.6,
+  0, 0.85, 0,
   carBodyMaterial,
   car
 );
 
-const bonnet = createBox(
-  1.95,
-  0.25,
-  1.2,
-  0,
-  1.25,
-  -1.55,
+/* Bonnet */
+
+createBox(
+  1.95, 0.25, 1.2,
+  0, 1.25, -1.55,
   carBodyMaterial,
   car
 );
 
-const cabin = createBox(
-  1.65,
-  0.85,
-  2.05,
-  0,
-  1.55,
-  0.25,
-  carGlass,
+/* Cabin */
+
+createBox(
+  1.65, 0.85, 2.05,
+  0, 1.55, 0.25,
+  carGlassMaterial,
   car
 );
 
-const roof = createBox(
-  1.7,
-  0.12,
-  1.75,
-  0,
-  2,
-  0.25,
+/* Roof */
+
+createBox(
+  1.7, 0.12, 1.75,
+  0, 2, 0.25,
   carBodyMaterial,
   car
 );
@@ -569,7 +625,7 @@ for (const x of [-1.05, 1.05]) {
     wheel.position.set(x, 0.48, z);
 
     const tire = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.46, 0.46, 0.24, 24),
+      new THREE.CylinderGeometry(0.46, 0.46, 0.24, 28),
       wheelMaterial
     );
 
@@ -579,73 +635,63 @@ for (const x of [-1.05, 1.05]) {
     wheel.add(tire);
 
     const rim = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.25, 0.25, 0.255, 20),
+      new THREE.CylinderGeometry(0.25, 0.25, 0.255, 24),
       rimMaterial
     );
 
     rim.rotation.z = Math.PI / 2;
-
     wheel.add(rim);
+
     car.add(wheel);
     wheels.push(wheel);
   }
 }
 
-/* Headlights */
+/* Front headlights */
 
 const headlightMaterial = new THREE.MeshBasicMaterial({
   color: 0xffffff
 });
 
 for (const x of [-0.72, 0.72]) {
-  const light = createBox(
-    0.35,
-    0.16,
-    0.08,
-    x,
-    1.02,
-    -2.32,
+  createBox(
+    0.35, 0.16, 0.08,
+    x, 1.02, -2.32,
     headlightMaterial,
     car
   );
-
-  light.castShadow = false;
 }
 
 /* Rear lights */
 
 const rearLightMaterial = new THREE.MeshBasicMaterial({
-  color: 0xb51616
+  color: 0xc21d1d
 });
 
 for (const x of [-0.7, 0.7]) {
   createBox(
-    0.35,
-    0.16,
-    0.08,
-    x,
-    1,
-    2.32,
+    0.35, 0.16, 0.08,
+    x, 1, 2.32,
     rearLightMaterial,
     car
   );
 }
 
-/* Car position — safely on the road */
+/* Car starts outside the campus */
 
-car.position.set(0, 0, 20);
-car.rotation.y = Math.PI;
+car.position.set(0, 0, 22);
+car.rotation.y = 0;
 
 scene.add(car);
 
 /* =========================================
-   CAR LIGHTS
+   CAR HEADLIGHTS
 ========================================= */
 
 const leftHeadlight = new THREE.SpotLight(
   0xffffff,
   0,
-  45,
+  55,
   Math.PI / 7,
   0.5
 );
@@ -655,14 +701,14 @@ const rightHeadlight = leftHeadlight.clone();
 leftHeadlight.position.set(-0.7, 1, -2.4);
 rightHeadlight.position.set(0.7, 1, -2.4);
 
-leftHeadlight.target.position.set(-0.7, 0, -18);
-rightHeadlight.target.position.set(0.7, 0, -18);
+leftHeadlight.target.position.set(-0.7, 0, -20);
+rightHeadlight.target.position.set(0.7, 0, -20);
 
 car.add(leftHeadlight, rightHeadlight);
 car.add(leftHeadlight.target, rightHeadlight.target);
 
 /* =========================================
-   CAMERA AND CINEMATIC JOURNEY
+   CAMERA AND JOURNEY
 ========================================= */
 
 const clock = new THREE.Clock();
@@ -671,10 +717,8 @@ let journeyStarted = false;
 let journeyComplete = false;
 let soundEnabled = false;
 
-let journeyProgress = 0;
-
-const initialCameraPosition = new THREE.Vector3(10, 4, 28);
-const drivingCameraPosition = new THREE.Vector3(0, 4.2, 12);
+const initialCameraPosition = new THREE.Vector3(10, 4, 30);
+const drivingCameraPosition = new THREE.Vector3(0, 4.5, 12);
 
 camera.position.copy(initialCameraPosition);
 camera.lookAt(car.position);
@@ -758,7 +802,9 @@ function hidePanel() {
 
 closeInfo.addEventListener("click", hidePanel);
 
-/* Navigation buttons */
+/* =========================================
+   NAVIGATION
+========================================= */
 
 document.querySelectorAll(".world-navigation button").forEach((button) => {
   button.addEventListener("click", () => {
@@ -770,13 +816,17 @@ document.querySelectorAll(".world-navigation button").forEach((button) => {
   });
 });
 
-/* Building selection */
+/* =========================================
+   BUILDING INTERACTION
+========================================= */
 
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 
 function selectBuilding(event) {
   if (!journeyComplete) return;
+
+  if (event.target.closest(".world-ui")) return;
 
   pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
   pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
@@ -785,24 +835,24 @@ function selectBuilding(event) {
 
   const hits = raycaster.intersectObjects(clickableObjects, true);
 
-  if (hits.length > 0) {
-    let selected = hits[0].object;
+  if (!hits.length) return;
 
-    while (selected.parent && !selected.userData.name) {
-      selected = selected.parent;
-    }
+  let selected = hits[0].object;
 
-    if (selected.userData.name) {
-      showPanel({
-        category: "EXPLORE TECHNORA",
-        title: selected.userData.name,
-        description: selected.userData.description,
-        details: [
-          "Discover this location in TECHNORA City.",
-          "More information coming soon."
-        ]
-      });
-    }
+  while (selected.parent && !selected.userData.name) {
+    selected = selected.parent;
+  }
+
+  if (selected.userData.name) {
+    showPanel({
+      category: "EXPLORE TECHNORA",
+      title: selected.userData.name,
+      description: selected.userData.description,
+      details: [
+        "Discover this location in TECHNORA City.",
+        "More information coming soon."
+      ]
+    });
   }
 }
 
@@ -836,10 +886,10 @@ soundToggle.addEventListener("click", () => {
 });
 
 /* =========================================
-   START JOURNEY
+   START CINEMATIC JOURNEY
 ========================================= */
 
-startJourney.addEventListener("click", async () => {
+startJourney.addEventListener("click", () => {
   if (journeyStarted) return;
 
   journeyStarted = true;
@@ -862,8 +912,7 @@ startJourney.addEventListener("click", async () => {
 
     const smooth = progress * progress * (3 - 2 * progress);
 
-    car.position.z = 20 - smooth * 55;
-    car.rotation.y = Math.PI;
+    car.position.z = 22 - smooth * 64;
 
     wheels.forEach((wheel) => {
       wheel.rotation.x -= 0.12;
@@ -881,8 +930,6 @@ startJourney.addEventListener("click", async () => {
       car.position.z - 7
     );
 
-    journeyProgress = progress;
-
     if (progress < 1) {
       requestAnimationFrame(driveAnimation);
     } else {
@@ -899,22 +946,25 @@ function finishJourney() {
   introScreen.classList.add("hidden");
   worldUI.classList.remove("hidden");
 
-  document.getElementById("worldTitle").textContent = "TECHNORA CITY";
-  document.getElementById("worldEyebrow").textContent = "WELCOME TO";
-  document.getElementById("locationName").textContent = "TECHNORA WORLD";
+  camera.position.set(0, 13, -35);
+  camera.lookAt(0, 5, -105);
 
-  camera.position.set(0, 13, 28);
-  camera.lookAt(0, 5, -65);
+  /* Keep the car at the end of the journey.
+     No sudden teleporting. */
 
-  car.position.set(0, 0, -10);
+  car.position.set(0, 0, -42);
+
   leftHeadlight.intensity = 0;
   rightHeadlight.intensity = 0;
 
   document.getElementById("interactionHint").style.display = "block";
+
+  const mobileControls = document.getElementById("mobileControls");
+  mobileControls.classList.remove("hidden");
 }
 
 /* =========================================
-   MOBILE CONTROLS
+   MOBILE AND KEYBOARD CONTROLS
 ========================================= */
 
 const movement = {
@@ -946,8 +996,22 @@ connectControl("moveBackward", "backward");
 connectControl("moveLeft", "left");
 connectControl("moveRight", "right");
 
+window.addEventListener("keydown", (event) => {
+  if (event.key === "w" || event.key === "ArrowUp") movement.forward = true;
+  if (event.key === "s" || event.key === "ArrowDown") movement.backward = true;
+  if (event.key === "a" || event.key === "ArrowLeft") movement.left = true;
+  if (event.key === "d" || event.key === "ArrowRight") movement.right = true;
+});
+
+window.addEventListener("keyup", (event) => {
+  if (event.key === "w" || event.key === "ArrowUp") movement.forward = false;
+  if (event.key === "s" || event.key === "ArrowDown") movement.backward = false;
+  if (event.key === "a" || event.key === "ArrowLeft") movement.left = false;
+  if (event.key === "d" || event.key === "ArrowRight") movement.right = false;
+});
+
 /* =========================================
-   ANIMATION LOOP
+   MAIN ANIMATION LOOP
 ========================================= */
 
 function animate() {
@@ -955,23 +1019,13 @@ function animate() {
 
   const delta = Math.min(clock.getDelta(), 0.05);
 
-  /* Cloud movement */
-
-  clouds.forEach((cloud) => {
-    cloud.position.x += delta * 0.7;
-
-    if (cloud.position.x > 230) {
-      cloud.position.x = -230;
-    }
-  });
-
-  /* Wheel rotation while moving */
+  /* Car movement */
 
   if (journeyComplete) {
     let moving = false;
 
     if (movement.forward) {
-      car.translateZ(-delta * 8);
+      car.translateZ(-delta * 9);
       moving = true;
     }
 
@@ -981,12 +1035,12 @@ function animate() {
     }
 
     if (movement.left) {
-      car.rotation.y += delta * 0.9;
+      car.rotation.y += delta * 0.8;
       moving = true;
     }
 
     if (movement.right) {
-      car.rotation.y -= delta * 0.9;
+      car.rotation.y -= delta * 0.8;
       moving = true;
     }
 
@@ -1011,7 +1065,7 @@ window.addEventListener("resize", () => {
   camera.updateProjectionMatrix();
 
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
 });
 
 /* =========================================
@@ -1025,4 +1079,4 @@ setTimeout(() => {
   loadingScreen.classList.add("finished");
 }, 900);
 
-console.log("TECHNORA 4.0 — World Engine Initialized");
+console.log("TECHNORA 4.0 — Outdoor World Engine Initialized");
