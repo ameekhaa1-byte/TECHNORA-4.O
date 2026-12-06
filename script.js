@@ -575,7 +575,7 @@ createBuilding({
 const car = new THREE.Group();
 
 car.position.set(0, 0, 22);
-car.rotation.y = 0;
+car.rotation.y = Math.PI;
 
 scene.add(car);
 
@@ -1077,12 +1077,12 @@ function animate() {
     let moving = false;
 
     if (movement.forward) {
-      car.translateZ(-delta * 9);
+      car.translateZ(delta * 9);
       moving = true;
     }
 
     if (movement.backward) {
-      car.translateZ(delta * 5);
+      car.translateZ(-delta * 5);
       moving = true;
     }
 
