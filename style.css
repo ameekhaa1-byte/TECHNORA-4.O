@@ -1,7 +1,8 @@
-/* =========================================
+
+/* =====================================================
    TECHNORA 4.0
-   CINEMATIC WORLD — MOBILE FIRST
-========================================= */
+   CINEMATIC EXPERIENCE — RESPONSIVE DESIGN
+===================================================== */
 
 :root {
   --black: #080a0b;
@@ -11,6 +12,7 @@
   --line: rgba(220, 225, 228, 0.24);
   --white: #ffffff;
   --gold: #c5a77c;
+  --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
@@ -27,7 +29,7 @@ body {
   overflow: hidden;
   background: var(--black);
   color: var(--white);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Manrope", Arial, sans-serif;
 }
 
 body {
@@ -45,13 +47,18 @@ button:focus-visible {
   outline-offset: 4px;
 }
 
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
 .is-hidden {
   display: none !important;
 }
 
-/* =========================================
+/* =====================================================
    3D WORLD
-========================================= */
+===================================================== */
 
 #world {
   position: fixed;
@@ -59,9 +66,9 @@ button:focus-visible {
   overflow: hidden;
   background: linear-gradient(
     180deg,
-    #9c897b 0%,
-    #5d594e 55%,
-    #292b28 100%
+    #b99b7f 0%,
+    #827665 48%,
+    #33362e 100%
   );
 }
 
@@ -69,41 +76,41 @@ button:focus-visible {
 #worldCanvas {
   position: absolute;
   inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
-  display: block;
   touch-action: none;
 }
 
 #worldFallback {
   display: none;
   position: absolute;
+  z-index: 30;
   inset: 0;
-  z-index: 20;
-  padding: 30px;
   align-items: center;
   justify-content: center;
-  text-align: center;
-  color: white;
+  padding: 30px;
   background: #111;
+  color: #fff;
+  text-align: center;
 }
 
 #worldFallback.visible {
   display: flex;
 }
 
-/* =========================================
+/* =====================================================
    LOADING SCREEN
-========================================= */
+===================================================== */
 
 .loading-screen {
   position: fixed;
-  inset: 0;
   z-index: 100;
+  inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex-direction: column;
   padding: 30px;
   background:
     radial-gradient(ellipse at center, #202426 0%, #090b0c 72%);
@@ -120,12 +127,18 @@ button:focus-visible {
   width: min(360px, 85vw);
 }
 
-.loading-screen #loadingText {
-  margin-bottom: 16px;
+.loading-logo {
+  margin-bottom: 32px;
+  color: #f0f1f2;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 64px;
+  font-weight: 900;
+  letter-spacing: -4px;
   text-align: center;
-  font-size: 10px;
-  letter-spacing: 4px;
-  color: var(--silver);
+}
+
+.loading-logo span {
+  color: var(--gold);
 }
 
 .loading-track {
@@ -141,18 +154,26 @@ button:focus-visible {
   transition: width 0.4s ease;
 }
 
-/* =========================================
+.loading-screen #loadingText {
+  margin: 17px 0 0;
+  color: var(--silver);
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-align: center;
+}
+
+/* =====================================================
    CINEMATIC INTRO
-========================================= */
+===================================================== */
 
 .film-intro {
   position: fixed;
-  inset: 0;
   z-index: 80;
-  overflow: hidden;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   background:
     radial-gradient(
       ellipse at 50% 45%,
@@ -185,6 +206,7 @@ button:focus-visible {
 
 .film-grain {
   position: absolute;
+  z-index: 4;
   inset: -50%;
   opacity: 0.07;
   pointer-events: none;
@@ -194,6 +216,7 @@ button:focus-visible {
 
 .film-vignette {
   position: absolute;
+  z-index: 3;
   inset: 0;
   pointer-events: none;
   background: radial-gradient(
@@ -203,18 +226,60 @@ button:focus-visible {
   );
 }
 
-/* =========================================
+.film-topline,
+.film-bottomline {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 5vw;
+  color: rgba(235, 238, 240, 0.7);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+.film-topline {
+  top: max(25px, var(--safe-top));
+}
+
+.film-bottomline {
+  bottom: max(23px, var(--safe-bottom));
+}
+
+.film-letterbox {
+  position: absolute;
+  z-index: 7;
+  left: 0;
+  right: 0;
+  height: 0;
+  background: #000;
+  pointer-events: none;
+  transition: height 1s ease;
+}
+
+.film-letterbox-top {
+  top: 0;
+}
+
+.film-letterbox-bottom {
+  bottom: 0;
+}
+
+/* =====================================================
    OPENING TITLE
-========================================= */
+===================================================== */
 
 .opening-scene {
   position: absolute;
   z-index: 2;
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex-direction: column;
   padding: 30px 24px;
   text-align: center;
   transition:
@@ -230,22 +295,23 @@ button:focus-visible {
   pointer-events: none;
 }
 
-.opening-scene p:first-child {
+.opening-kicker {
   margin: 0 0 22px;
-  font-size: clamp(12px, 2.5vw, 19px);
-  font-weight: 300;
-  letter-spacing: 3px;
   color: #e3e5e6;
+  font-size: clamp(10px, 2.5vw, 15px);
+  font-weight: 400;
+  letter-spacing: 3px;
 }
 
 #openingTitle {
   max-width: 850px;
   margin: 0;
-  font-size: clamp(42px, 10vw, 100px);
-  line-height: 0.98;
-  font-weight: 900;
-  letter-spacing: -2px;
   color: #f0f1f2;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: clamp(64px, 12vw, 130px);
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: -2px;
   background: linear-gradient(
     115deg,
     #777d80,
@@ -260,24 +326,24 @@ button:focus-visible {
 }
 
 .opening-subtitle {
-  margin-top: 38px;
-  font-size: 11px;
-  letter-spacing: 6px;
+  margin-top: 35px;
   color: #d7dadd;
+  font-size: 10px;
+  letter-spacing: 5px;
 }
 
-/* =========================================
-   BRAND REVEAL
-========================================= */
+/* =====================================================
+   TECHNORA BRAND REVEAL
+===================================================== */
 
 .brand-reveal {
   position: absolute;
   z-index: 3;
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex-direction: column;
   padding: 25px;
   text-align: center;
   opacity: 0;
@@ -296,20 +362,27 @@ button:focus-visible {
 }
 
 .brand-reveal p {
-  margin: 0 0 24px;
+  margin: 0 0 20px;
   color: #d8dcdf;
-  font-size: 13px;
+  font-size: 11px;
   letter-spacing: 4px;
+}
+
+.brand-reveal .brand-overline {
+  margin-bottom: 22px;
+  font-size: 10px;
+  letter-spacing: 5px;
 }
 
 .brand-reveal h1 {
   margin: 0;
-  font-size: clamp(37px, 9.2vw, 88px);
-  font-weight: 950;
-  line-height: 1;
+  color: #e5e7e8;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: clamp(54px, 10vw, 110px);
+  font-weight: 900;
+  line-height: 0.95;
   letter-spacing: -2px;
   white-space: nowrap;
-  color: #e5e7e8;
   background: linear-gradient(
     110deg,
     #777d80 0%,
@@ -325,39 +398,104 @@ button:focus-visible {
   animation: metalShine 5s linear infinite;
 }
 
-.brand-slogan {
-  margin-top: 30px !important;
-  font-weight: 700;
-  font-size: clamp(11px, 2.8vw, 17px) !important;
-  letter-spacing: 3px !important;
-  color: #f3f3f3 !important;
+.brand-reveal h1 span {
+  display: inline-block;
 }
 
-.brand-detail {
-  font-size: 10px !important;
-  letter-spacing: 3px !important;
-  color: #b8bec1 !important;
+.brand-divider {
+  width: 70px;
+  height: 1px;
+  margin: 25px auto;
+  background: linear-gradient(90deg, transparent, #d8dcdf, transparent);
 }
 
-.brand-date {
-  margin-top: 15px !important;
-  font-size: 12px !important;
-  letter-spacing: 4px !important;
+.brand-reveal .brand-slogan {
+  margin: 0 0 18px;
+  color: #f3f3f3;
+  font-size: clamp(10px, 2.5vw, 15px);
+  font-weight: 800;
+  letter-spacing: 3px;
 }
 
-/* =========================================
+.brand-reveal .brand-detail {
+  margin: 0 0 12px;
+  color: #b8bec1;
+  font-size: 9px;
+  letter-spacing: 3px;
+}
+
+.brand-reveal .brand-date {
+  margin: 0;
+  color: #e5e7e8;
+  font-size: 11px;
+  letter-spacing: 4px;
+}
+
+/* =====================================================
    INTRO BUTTONS
-========================================= */
+===================================================== */
 
 .intro-launch,
 .intro-enter {
   position: absolute;
-  z-index: 5;
-  bottom: max(9%, calc(35px + var(--safe-bottom)));
+  z-index: 9;
+  bottom: max(8%, calc(35px + var(--safe-bottom)));
   left: 50%;
   width: min(340px, calc(100% - 48px));
   transform: translateX(-50%);
   text-align: center;
+}
+
+.intro-launch p,
+.intro-enter p {
+  margin: 0 0 17px;
+  color: #e1e3e4;
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 2px;
+}
+
+.primary-button,
+.text-button,
+#beginFilm,
+#skipFilm,
+#enterWorldButton {
+  min-height: 49px;
+  border: 1px solid rgba(230, 234, 236, 0.65);
+  border-radius: 0;
+  padding: 0 23px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+#beginFilm {
+  width: 100%;
+  background: linear-gradient(135deg, #e8e9e9, #aeb4b7);
+  color: #111416;
+}
+
+#skipFilm {
+  width: 100%;
+  margin-top: 9px;
+  background: transparent;
+  color: #e5e7e8;
+}
+
+#enterWorldButton {
+  min-width: 230px;
+  background: linear-gradient(135deg, #f1f2f2, #aab0b3);
+  color: #111416;
+}
+
+#beginFilm:active,
+#skipFilm:active,
+#enterWorldButton:active {
+  transform: scale(0.97);
 }
 
 .intro-enter {
@@ -373,73 +511,25 @@ button:focus-visible {
   pointer-events: auto;
 }
 
-.intro-launch p,
-.intro-enter p {
-  margin: 0 0 20px;
-  color: #e1e3e4;
-  font-size: 12px;
-  line-height: 1.5;
-  letter-spacing: 2px;
-}
-
-#beginFilm,
-#skipFilm,
-#enterWorldButton {
-  min-height: 49px;
-  border: 1px solid rgba(230, 234, 236, 0.65);
-  border-radius: 0;
-  padding: 0 23px;
-  background: linear-gradient(135deg, #e8e9e9, #aeb4b7);
-  color: #111416;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 2px;
-  transition:
-    background 0.25s ease,
-    color 0.25s ease,
-    transform 0.25s ease;
-}
-
-#beginFilm {
-  width: 100%;
-}
-
-#skipFilm {
-  margin-top: 10px;
-  width: 100%;
-  background: transparent;
-  color: #e5e7e8;
-}
-
-#enterWorldButton {
-  min-width: 230px;
-  background: linear-gradient(135deg, #f1f2f2, #aab0b3);
-}
-
-#beginFilm:active,
-#skipFilm:active,
-#enterWorldButton:active {
-  transform: scale(0.97);
-}
-
-/* =========================================
+/* =====================================================
    WORLD HEADER
-========================================= */
+===================================================== */
 
 .world-header {
   position: fixed;
   z-index: 20;
-  top: max(20px, env(safe-area-inset-top));
+  top: max(18px, var(--safe-top));
   left: 0;
   right: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 20px;
+  gap: 15px;
+  padding: 0 22px;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.8s ease;
   pointer-events: none;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
 }
 
 .world-header.visible {
@@ -448,94 +538,225 @@ button:focus-visible {
   pointer-events: auto;
 }
 
-.world-header h1,
-.world-header .brand-name {
-  margin: 0;
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 2px;
+.world-logo {
   color: #fff;
-  text-shadow: 0 2px 10px #000;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  text-decoration: none;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.7);
+  white-space: nowrap;
 }
 
-.world-header button {
-  min-width: 90px;
+.world-logo span {
+  color: #d5c2a4;
+}
+
+.header-location {
+  flex: 1;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-align: center;
+}
+
+.sound-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 94px;
   min-height: 38px;
-  padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  padding: 0 11px;
+  border: 1px solid rgba(255, 255, 255, 0.42);
   background: rgba(8, 10, 11, 0.68);
   color: white;
-  font-size: 9px;
-  letter-spacing: 1.5px;
-  backdrop-filter: blur(12px);
-}
-
-/* =========================================
-   WORLD NAVIGATION
-========================================= */
-
-.world-ui {
-  position: fixed;
-  z-index: 20;
-  top: 78px;
-  left: 50%;
-  display: flex;
-  gap: 7px;
-  width: max-content;
-  max-width: calc(100vw - 28px);
-  transform: translate(-50%, -10px);
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.7s ease, transform 0.7s ease;
-}
-
-.world-ui.visible {
-  opacity: 1;
-  visibility: visible;
-  transform: translate(-50%, 0);
-}
-
-.world-navigation {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 7px;
-}
-
-.world-navigation button {
-  min-height: 37px;
-  padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  background: rgba(10, 13, 15, 0.72);
-  color: #fff;
   font-size: 9px;
   letter-spacing: 1px;
   backdrop-filter: blur(12px);
 }
 
+/* =====================================================
+   WORLD INTERFACE
+===================================================== */
+
+.world-ui {
+  position: fixed;
+  z-index: 20;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.7s ease, visibility 0.7s ease;
+}
+
+.world-ui.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Introductory text */
+
+.world-introduction {
+  position: absolute;
+  top: 23%;
+  left: clamp(22px, 6vw, 90px);
+  max-width: 490px;
+  color: #fff;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.8);
+}
+
+.world-eyebrow {
+  margin: 0 0 15px;
+  color: #e6d4b7;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+}
+
+.world-introduction h2 {
+  margin: 0;
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: clamp(40px, 7vw, 76px);
+  font-weight: 900;
+  line-height: 0.92;
+  letter-spacing: -1px;
+}
+
+.world-introduction h2 span {
+  color: #e6d4b7;
+}
+
+.world-description {
+  margin: 17px 0 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+
+/* Instructions */
+
+.world-instructions {
+  position: absolute;
+  left: 50%;
+  bottom: 115px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: max-content;
+  max-width: calc(100% - 30px);
+  padding: 10px 15px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(8, 10, 11, 0.55);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-align: center;
+  transform: translateX(-50%);
+  backdrop-filter: blur(10px);
+}
+
+.instruction-separator {
+  color: var(--gold);
+}
+
+.mobile-instruction {
+  display: none;
+}
+
+/* Navigation */
+
+.world-navigation {
+  position: absolute;
+  top: 78px;
+  left: 50%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  width: max-content;
+  max-width: calc(100% - 30px);
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+.world-navigation button {
+  min-height: 38px;
+  padding: 0 15px;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  background: rgba(10, 13, 15, 0.72);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  backdrop-filter: blur(12px);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
 .world-navigation button:active {
-  background: rgba(220, 224, 226, 0.9);
+  background: rgba(220, 224, 226, 0.92);
   color: #111;
 }
 
-/* =========================================
+/* Vehicle status */
+
+.vehicle-status {
+  position: fixed;
+  z-index: 21;
+  right: 24px;
+  bottom: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.7s ease;
+  text-shadow: 0 2px 8px #000;
+}
+
+.world-ui.visible .vehicle-status {
+  opacity: 1;
+  visibility: visible;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b5d6a1;
+  box-shadow: 0 0 10px rgba(181, 214, 161, 0.8);
+}
+
+/* =====================================================
    DRIVING CONTROLS
-========================================= */
+===================================================== */
 
 .drive-controls {
   position: fixed;
   z-index: 25;
   left: 0;
   right: 0;
-  bottom: max(25px, calc(16px + var(--safe-bottom)));
+  bottom: max(24px, calc(16px + var(--safe-bottom)));
   display: flex;
-  justify-content: space-between;
   align-items: flex-end;
+  justify-content: space-between;
   padding: 0 22px;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.8s ease;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
 }
 
 .drive-controls.visible {
@@ -545,46 +766,43 @@ button:focus-visible {
 }
 
 .drive-controls button {
-  width: 55px;
-  height: 55px;
-  border: 1px solid rgba(255, 255, 255, 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border: 1px solid rgba(255, 255, 255, 0.42);
   border-radius: 50%;
   background: rgba(10, 13, 15, 0.76);
   color: #fff;
-  font-size: 21px;
+  font-size: 22px;
   backdrop-filter: blur(12px);
   touch-action: none;
   user-select: none;
 }
 
 .drive-controls button.active {
-  background: rgba(235, 237, 238, 0.88);
+  background: rgba(235, 237, 238, 0.9);
   color: #111;
 }
 
+.drive-controls .drive-center {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
 .drive-controls [data-drive="forward"] {
-  margin-bottom: 63px;
+  margin-bottom: 0;
 }
 
 .drive-controls [data-drive="back"] {
-  margin-left: -50px;
+  margin-left: 0;
 }
 
-.drive-left,
-.drive-right,
-.drive-pedals {
-  display: flex;
-  gap: 9px;
-  align-items: flex-end;
-}
-
-.drive-pedals {
-  flex-direction: column;
-}
-
-/* =========================================
+/* =====================================================
    INFORMATION PANEL
-========================================= */
+===================================================== */
 
 .info-panel {
   position: fixed;
@@ -638,10 +856,11 @@ button:focus-visible {
 
 #panelTitle {
   margin: 0 0 22px;
-  font-size: clamp(25px, 6vw, 38px);
+  font-family: "Barlow Condensed", sans-serif;
+  font-size: clamp(30px, 6vw, 44px);
   line-height: 1.1;
   font-weight: 900;
-  letter-spacing: -0.5px;
+  letter-spacing: 0;
 }
 
 #panelContent {
@@ -667,17 +886,21 @@ button:focus-visible {
   letter-spacing: 1.5px;
 }
 
-/* =========================================
-   RESPONSIVE TABLET / DESKTOP
-========================================= */
+/* =====================================================
+   TABLET AND DESKTOP
+===================================================== */
 
 @media (min-width: 700px) {
   .world-header {
     padding: 0 45px;
   }
 
-  .world-ui {
-    top: 85px;
+  .world-navigation {
+    top: 88px;
+  }
+
+  .world-introduction {
+    top: 26%;
   }
 
   .drive-controls {
@@ -689,54 +912,201 @@ button:focus-visible {
     height: 62px;
   }
 
-  .intro-launch,
-  .intro-enter {
-    bottom: 8%;
+  .world-instructions {
+    bottom: 42px;
+  }
+
+  .vehicle-status {
+    bottom: 48px;
   }
 }
 
-/* =========================================
-   SMALL MOBILE SCREENS
-========================================= */
+/* =====================================================
+   MOBILE
+===================================================== */
 
-@media (max-width: 390px) {
+@media (max-width: 699px) {
+  .film-topline,
+  .film-bottomline {
+    padding-left: 20px;
+    padding-right: 20px;
+    font-size: 7px;
+    letter-spacing: 1.2px;
+  }
+
+  .opening-kicker {
+    max-width: 290px;
+    line-height: 1.7;
+  }
+
+  .opening-subtitle {
+    max-width: 280px;
+    line-height: 1.8;
+    letter-spacing: 3px;
+  }
+
+  .brand-reveal {
+    padding: 20px;
+    padding-bottom: 90px;
+  }
+
   .brand-reveal h1 {
-    font-size: 35px;
+    font-size: clamp(43px, 10vw, 65px);
     letter-spacing: -1.5px;
   }
 
-  .brand-reveal p {
+  .brand-reveal .brand-overline {
+    font-size: 9px;
+    letter-spacing: 3px;
+  }
+
+  .brand-reveal .brand-slogan {
+    font-size: 10px;
     letter-spacing: 2px;
   }
 
-  .world-ui {
-    top: 72px;
-    width: calc(100% - 20px);
+  .brand-reveal .brand-detail {
+    font-size: 8px;
+    letter-spacing: 2px;
+  }
+
+  .brand-reveal .brand-date {
+    font-size: 10px;
+  }
+
+  .world-header {
+    top: max(14px, var(--safe-top));
+    padding: 0 14px;
+    gap: 8px;
+  }
+
+  .world-logo {
+    font-size: 19px;
+  }
+
+  .header-location {
+    display: none;
+  }
+
+  .sound-toggle {
+    min-width: 82px;
+    min-height: 35px;
+    font-size: 8px;
   }
 
   .world-navigation {
+    top: 68px;
+    width: calc(100% - 24px);
     gap: 5px;
   }
 
   .world-navigation button {
-    padding: 0 9px;
-    min-height: 34px;
+    flex: 1;
+    min-width: 65px;
+    min-height: 35px;
+    padding: 0 8px;
     font-size: 8px;
+    letter-spacing: 0.7px;
+  }
+
+  .world-introduction {
+    top: 21%;
+    left: 22px;
+    right: 22px;
+    max-width: 340px;
+  }
+
+  .world-eyebrow {
+    font-size: 8px;
+    letter-spacing: 1.5px;
+  }
+
+  .world-introduction h2 {
+    font-size: clamp(39px, 11vw, 60px);
+  }
+
+  .world-description {
+    font-size: 10px;
+  }
+
+  .world-instructions {
+    bottom: 100px;
+    gap: 6px;
+    padding: 9px 10px;
+    font-size: 7px;
+    letter-spacing: 0.5px;
+  }
+
+  .desktop-instruction {
+    display: none;
+  }
+
+  .mobile-instruction {
+    display: inline;
   }
 
   .drive-controls {
-    padding: 0 14px;
+    bottom: max(19px, calc(12px + var(--safe-bottom)));
+    padding: 0 15px;
   }
 
   .drive-controls button {
-    width: 49px;
-    height: 49px;
+    width: 48px;
+    height: 48px;
+    font-size: 19px;
+  }
+
+  .drive-controls .drive-center {
+    gap: 7px;
+  }
+
+  .vehicle-status {
+    display: none;
+  }
+
+  .info-panel {
+    padding: 25px 21px;
   }
 }
 
-/* =========================================
+/* =====================================================
+   VERY SMALL SCREENS
+===================================================== */
+
+@media (max-width: 360px) {
+  .world-navigation {
+    width: calc(100% - 16px);
+    gap: 4px;
+  }
+
+  .world-navigation button {
+    min-width: 58px;
+    padding: 0 5px;
+    font-size: 7px;
+  }
+
+  .world-introduction {
+    left: 17px;
+    right: 17px;
+  }
+
+  .drive-controls {
+    padding: 0 11px;
+  }
+
+  .drive-controls button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .world-instructions {
+    font-size: 6px;
+  }
+}
+
+/* =====================================================
    ANIMATIONS
-========================================= */
+===================================================== */
 
 @keyframes atmosphere {
   from {
