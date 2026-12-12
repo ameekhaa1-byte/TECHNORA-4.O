@@ -37,9 +37,11 @@
   <!-- LOADING SCREEN -->
   <div id="loadingScreen" class="loading-screen">
     <div class="loading-logo">T<span>.</span></div>
+
     <div class="loading-track">
       <div id="loaderProgress"></div>
     </div>
+
     <p id="loadingText">PREPARING YOUR EXPERIENCE</p>
   </div>
 
@@ -78,9 +80,9 @@
 
       <p class="brand-overline">WELCOME TO</p>
 
-      <h2 class="brand-title">
+      <h1 class="brand-title">
         TECHNORA <span>4.0</span>
-      </h2>
+      </h1>
 
       <div class="brand-divider"></div>
 
@@ -88,7 +90,7 @@
         THINK BIG. INNOVATE BEYOND.
       </p>
 
-      <p class="brand-edition">
+      <p class="brand-detail">
         NATIONAL TECHNOLOGY FEST · 2027
       </p>
 
@@ -135,7 +137,8 @@
   </section>
 
   <!-- WORLD HEADER -->
-  <header id="worldHeader" class="world-header is-hidden">
+  <!-- Do not add is-hidden here: JavaScript reveals this using .visible -->
+  <header id="worldHeader" class="world-header">
 
     <a href="#world" class="world-logo">
       TECHNORA <span>4.0</span>
@@ -145,7 +148,7 @@
       SAFI INSTITUTE OF ADVANCED STUDY
     </div>
 
-    <button id="soundToggle" class="sound-toggle">
+    <button id="soundToggle" class="sound-toggle" type="button">
       <span id="soundIcon">♪</span>
       <span id="soundState">SOUND OFF</span>
     </button>
@@ -153,7 +156,8 @@
   </header>
 
   <!-- MAIN WORLD INTERFACE -->
-  <main id="worldUI" class="world-ui is-hidden">
+  <!-- Do not add is-hidden here: JavaScript reveals this using .visible -->
+  <main id="worldUI" class="world-ui">
 
     <section class="world-introduction">
 
@@ -177,41 +181,46 @@
       <span class="desktop-instruction">
         WASD / ARROW KEYS TO DRIVE
       </span>
+
       <span class="mobile-instruction">
         USE THE CONTROLS TO DRIVE
       </span>
+
       <span class="instruction-separator">·</span>
+
       <span>TAP BUILDINGS TO EXPLORE</span>
     </div>
 
     <!-- NAVIGATION -->
     <nav class="world-navigation">
 
-      <button data-panel="events">EVENTS</button>
-      <button data-panel="about">ABOUT</button>
-      <button data-panel="schedule">SCHEDULE</button>
-      <button data-panel="register">REGISTER</button>
+      <button type="button" data-panel="events">EVENTS</button>
+      <button type="button" data-panel="about">ABOUT</button>
+      <button type="button" data-panel="schedule">SCHEDULE</button>
+      <button type="button" data-panel="register">REGISTER</button>
 
     </nav>
 
     <!-- MOBILE DRIVING CONTROLS -->
     <div id="driveControls" class="drive-controls">
 
-      <button data-drive="left" aria-label="Steer left">
+      <button type="button" data-drive="left" aria-label="Steer left">
         <span>←</span>
       </button>
 
       <div class="drive-center">
-        <button data-drive="forward" aria-label="Drive forward">
+
+        <button type="button" data-drive="forward" aria-label="Drive forward">
           <span>↑</span>
         </button>
 
-        <button data-drive="back" aria-label="Reverse">
+        <button type="button" data-drive="back" aria-label="Reverse">
           <span>↓</span>
         </button>
+
       </div>
 
-      <button data-drive="right" aria-label="Steer right">
+      <button type="button" data-drive="right" aria-label="Steer right">
         <span>→</span>
       </button>
 
@@ -228,7 +237,7 @@
   <!-- INFORMATION PANEL -->
   <aside id="infoPanel" class="info-panel">
 
-    <button id="closePanel" class="panel-close" aria-label="Close panel">
+    <button id="closePanel" class="panel-close" type="button" aria-label="Close panel">
       ×
     </button>
 
