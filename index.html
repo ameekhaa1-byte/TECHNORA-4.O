@@ -2,219 +2,269 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
-<meta name="theme-color" content="#080a0b">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#08090b">
 
-<title>TECHNORA 4.0 | The Experience</title>
+  <title>TECHNORA 4.0 — Think Big. Innovate Beyond.</title>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <meta name="description" content="Enter the world of TECHNORA 4.0, the National Technology Fest 2027 at SAFI Institute of Advanced Study, Kerala.">
 
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-<link rel="stylesheet" href="./style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700;800;900&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  <link rel="stylesheet" href="./style.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
   }
-}
-</script>
+  </script>
 </head>
 
 <body>
 
-<div id="world"></div>
-
-<!-- LOADING SCREEN -->
-<div id="loadingScreen" class="loading-screen">
-  <div class="loader-mark">T<span>.</span></div>
-  <div class="loader-line">
-    <i id="loaderProgress"></i>
-  </div>
-  <p>PREPARING THE EXPERIENCE</p>
-</div>
-
-<!-- CINEMATIC INTRO -->
-<section id="filmIntro" class="film-intro">
-
-  <div class="film-vignette"></div>
-  <div class="film-grain"></div>
-
-  <div class="letterbox top"></div>
-  <div class="letterbox bottom"></div>
-
-  <div class="intro-topline">
-    <span>SAFI INSTITUTE OF ADVANCED STUDY</span>
-    <span>KERALA · INDIA</span>
+  <!-- 3D WORLD -->
+  <div id="world">
+    <div id="worldFallback"></div>
   </div>
 
-  <div class="intro-copy">
-
-    <p id="introKicker" class="intro-kicker">
-      A NEW WORLD IS ABOUT TO BEGIN
-    </p>
-
-    <h1 id="introTitle" class="intro-title">
-      BEYOND<br>
-      <em>THE ORDINARY.</em>
-    </h1>
-
-    <p id="introSub" class="intro-sub">
-      ONE CAMPUS. LIMITLESS POSSIBILITIES.
-    </p>
-
+  <!-- LOADING SCREEN -->
+  <div id="loadingScreen" class="loading-screen">
+    <div class="loading-logo">T<span>.</span></div>
+    <div class="loading-track">
+      <div id="loaderProgress"></div>
+    </div>
+    <p id="loadingText">PREPARING YOUR EXPERIENCE</p>
   </div>
 
-  <!-- BRAND REVEAL -->
-  <div id="brandReveal" class="brand-reveal">
+  <!-- CINEMATIC INTRO -->
+  <section id="filmIntro" class="film-intro">
 
-    <p class="brand-overline">PRESENTING</p>
+    <div class="film-background"></div>
+    <div class="film-grain"></div>
+    <div class="film-vignette"></div>
 
-    <div class="brand-name">
-      TECHNORA <b>4.0</b>
+    <div class="film-topline">
+      <span>SAFI INSTITUTE OF ADVANCED STUDY</span>
+      <span>KERALA · INDIA</span>
     </div>
 
-    <p class="brand-tagline">
-      THINK BIG. INNOVATE BEYOND.
-    </p>
+    <!-- OPENING TITLE -->
+    <div id="openingScene" class="opening-scene">
 
-    <p class="brand-event">
-      NATIONAL TECHNOLOGY FEST · 2027
-    </p>
+      <p class="opening-kicker">
+        THE WORLD IS READY FOR WHAT'S NEXT
+      </p>
 
-  </div>
+      <h1 id="openingTitle">
+        THINK<br>
+        <span>BEYOND.</span>
+      </h1>
 
-  <!-- ENTER EXPERIENCE -->
-  <div id="introStart" class="intro-start">
+      <p class="opening-subtitle">
+        A NEW EXPERIENCE IS COMING.
+      </p>
 
-    <p>
-      THE FUTURE IS NOT A PLACE.
-      IT'S AN EXPERIENCE.
-    </p>
-
-    <button id="beginFilm" class="film-button">
-      BEGIN THE EXPERIENCE <span>↗</span>
-    </button>
-
-    <button id="skipFilm" class="skip-button">
-      SKIP INTRO
-    </button>
-
-  </div>
-
-  <div class="intro-bottomline">
-    <span>13 JANUARY 2027</span>
-    <span>NATIONAL TECHNOLOGY FEST</span>
-  </div>
-
-</section>
-
-<!-- WORLD HEADER -->
-<header id="worldHeader" class="world-header is-hidden">
-
-  <a class="mini-brand" href="#top">
-    TECHNORA <b>4.0</b>
-  </a>
-
-  <div class="world-date">
-    13 JANUARY 2027 <span>·</span> MALAPPURAM, KERALA
-  </div>
-
-  <button id="soundToggle" class="sound-toggle">
-    SOUND <span id="soundState">OFF</span>
-  </button>
-
-</header>
-
-<!-- WORLD UI -->
-<main id="worldUI" class="world-ui is-hidden">
-
-  <div class="world-title">
-
-    <p class="world-eyebrow">
-      WELCOME TO SAFI INSTITUTE OF ADVANCED STUDY
-    </p>
-
-    <h2>
-      YOUR WORLD.<br>
-      <em>YOUR DISCOVERY.</em>
-    </h2>
-
-    <p>
-      Explore the campus. Discover the experiences.
-    </p>
-
-  </div>
-
-  <div class="world-hint">
-    WASD / ARROW KEYS TO DRIVE
-    <span>·</span>
-    DRAG TO LOOK
-  </div>
-
-  <nav class="world-nav">
-
-    <button data-panel="events">EVENTS</button>
-    <button data-panel="about">ABOUT</button>
-    <button data-panel="schedule">SCHEDULE</button>
-    <button data-panel="register">REGISTER</button>
-
-  </nav>
-
-  <!-- MOBILE DRIVING -->
-  <div class="drive-controls">
-
-    <button data-drive="left">←</button>
-
-    <div>
-      <button data-drive="forward">↑</button>
-      <button data-drive="back">↓</button>
     </div>
 
-    <button data-drive="right">→</button>
+    <!-- TECHNORA BRAND REVEAL -->
+    <div id="brandReveal" class="brand-reveal">
 
-  </div>
+      <p class="brand-overline">WELCOME TO</p>
 
-</main>
+      <h2 class="brand-title">
+        TECHNORA <span>4.0</span>
+      </h2>
 
-<!-- INFORMATION PANEL -->
-<div id="infoPanel" class="info-panel">
+      <div class="brand-divider"></div>
 
-  <button id="closePanel" class="panel-close">
-    ×
-  </button>
+      <p class="brand-slogan">
+        THINK BIG. INNOVATE BEYOND.
+      </p>
 
-  <p id="panelEyebrow" class="panel-eyebrow">
-    DISCOVER
-  </p>
+      <p class="brand-edition">
+        NATIONAL TECHNOLOGY FEST · 2027
+      </p>
 
-  <h2 id="panelTitle">EVENTS</h2>
+      <p class="brand-date">
+        13 JANUARY 2027
+      </p>
 
-  <div id="panelContent"></div>
+    </div>
 
-</div>
+    <!-- INTRO START BUTTON -->
+    <div id="introLaunch" class="intro-launch">
 
-<!-- AUDIO FILES -->
-<audio id="introAudio"
-src="./assets/audio/intro.mp3"
-preload="auto"></audio>
+      <p>AN EXPERIENCE BEYOND THE ORDINARY</p>
 
-<audio id="ambientAudio"
-src="./assets/audio/ambient.mp3"
-preload="auto"
-loop></audio>
+      <button id="beginFilm" class="primary-button">
+        START EXPERIENCE <span>↗</span>
+      </button>
 
-<audio id="engineAudio"
-src="./assets/audio/engine.mp3"
-preload="auto"
-loop></audio>
+      <button id="skipFilm" class="text-button">
+        SKIP INTRO
+      </button>
 
-<!-- MAIN JAVASCRIPT -->
-<script type="module" src="./script.js"></script>
+    </div>
+
+    <!-- ENTER CAMPUS BUTTON -->
+    <div id="introEnter" class="intro-enter">
+
+      <p>YOUR JOURNEY STARTS HERE</p>
+
+      <button id="enterWorldButton" class="primary-button">
+        ENTER TECHNORA <span>↗</span>
+      </button>
+
+    </div>
+
+    <div class="film-bottomline">
+      <span>TECHNORA 4.0</span>
+      <span>13 JANUARY 2027</span>
+    </div>
+
+    <div class="film-letterbox film-letterbox-top"></div>
+    <div class="film-letterbox film-letterbox-bottom"></div>
+
+  </section>
+
+  <!-- WORLD HEADER -->
+  <header id="worldHeader" class="world-header is-hidden">
+
+    <a href="#world" class="world-logo">
+      TECHNORA <span>4.0</span>
+    </a>
+
+    <div class="header-location">
+      SAFI INSTITUTE OF ADVANCED STUDY
+    </div>
+
+    <button id="soundToggle" class="sound-toggle">
+      <span id="soundIcon">♪</span>
+      <span id="soundState">SOUND OFF</span>
+    </button>
+
+  </header>
+
+  <!-- MAIN WORLD INTERFACE -->
+  <main id="worldUI" class="world-ui is-hidden">
+
+    <section class="world-introduction">
+
+      <p class="world-eyebrow">
+        13 JANUARY 2027 · MALAPPURAM, KERALA
+      </p>
+
+      <h2>
+        DISCOVER<br>
+        <span>THE EXPERIENCE.</span>
+      </h2>
+
+      <p class="world-description">
+        Explore the campus. Discover what's waiting.
+      </p>
+
+    </section>
+
+    <!-- INTERACTION HINT -->
+    <div class="world-instructions">
+      <span class="desktop-instruction">
+        WASD / ARROW KEYS TO DRIVE
+      </span>
+      <span class="mobile-instruction">
+        USE THE CONTROLS TO DRIVE
+      </span>
+      <span class="instruction-separator">·</span>
+      <span>TAP BUILDINGS TO EXPLORE</span>
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav class="world-navigation">
+
+      <button data-panel="events">EVENTS</button>
+      <button data-panel="about">ABOUT</button>
+      <button data-panel="schedule">SCHEDULE</button>
+      <button data-panel="register">REGISTER</button>
+
+    </nav>
+
+    <!-- MOBILE DRIVING CONTROLS -->
+    <div id="driveControls" class="drive-controls">
+
+      <button data-drive="left" aria-label="Steer left">
+        <span>←</span>
+      </button>
+
+      <div class="drive-center">
+        <button data-drive="forward" aria-label="Drive forward">
+          <span>↑</span>
+        </button>
+
+        <button data-drive="back" aria-label="Reverse">
+          <span>↓</span>
+        </button>
+      </div>
+
+      <button data-drive="right" aria-label="Steer right">
+        <span>→</span>
+      </button>
+
+    </div>
+
+    <!-- CAR STATUS -->
+    <div class="vehicle-status">
+      <span class="status-dot"></span>
+      <span>VEHICLE READY</span>
+    </div>
+
+  </main>
+
+  <!-- INFORMATION PANEL -->
+  <aside id="infoPanel" class="info-panel">
+
+    <button id="closePanel" class="panel-close" aria-label="Close panel">
+      ×
+    </button>
+
+    <p id="panelEyebrow" class="panel-eyebrow">
+      DISCOVER TECHNORA
+    </p>
+
+    <h2 id="panelTitle">EVENTS</h2>
+
+    <div id="panelContent"></div>
+
+  </aside>
+
+  <!-- AUDIO -->
+  <audio
+    id="introAudio"
+    src="./assets/audio/intro.mp3"
+    preload="auto">
+  </audio>
+
+  <audio
+    id="ambientAudio"
+    src="./assets/audio/ambient.mp3"
+    preload="auto"
+    loop>
+  </audio>
+
+  <audio
+    id="engineAudio"
+    src="./assets/audio/engine.mp3"
+    preload="auto"
+    loop>
+  </audio>
+
+  <!-- APPLICATION -->
+  <script type="module" src="./script.js"></script>
 
 </body>
 </html>
